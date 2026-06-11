@@ -85,7 +85,7 @@ class CourseListView(generic.ListView):
 
 class CourseDetailView(generic.DetailView):
     model = Course
-    template_name = 'onlinecourse/course_detail_bootstrap.html'
+    template_name = 'onlinecourse/course_details_bootstrap.html'
 
 
 def enroll(request, course_id):
@@ -107,7 +107,7 @@ def submit(request, course_id):
     course = get_object_or_404(Course, pk=course_id)
     user = request.user
     # ... then get the associated enrollment object created when the user enrolled the course
-    enrollment = course = get_object_or_404(Enrollment, user=user, course=course)
+    enrollment = get_object_or_404(Enrollment, user=user, course=course)
     # Create a submission object referring to the enrollment
     submission = Submission.objects.create(enrollment=enrollment)
     # Collect the selected choices from exam form
@@ -145,7 +145,7 @@ def show_exam_result(request, course_id, submission_id):
     for question in questions:
         if question.is_get_score(submitted_choices):
             achieved += question.grade
-    grade = round(achieved/total*100)
+    grade = round(achieved/total*100) if total else 0
 
     context = {}
     context['course'] = course
